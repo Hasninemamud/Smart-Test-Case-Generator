@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Test Case Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Custom scrollbar for code areas */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #1e293b;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+  </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen">
+  <div class="container mx-auto px-4 py-8 max-w-6xl">
+    <!-- Header -->
+    <header class="mb-8">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl md:text-4xl font-bold text-indigo-400 flex items-center gap-3">
+            <i class="fas fa-flask"></i>
+            Smart Test Case Generator <span class="text-green-400">✅</span>
+          </h1>
+          <p class="mt-2 text-gray-400">Automatically generate smart unit tests with enhanced edge case detection</p>
+        </div>
+        <div class="hidden md:flex items-center gap-2 bg-gray-800 px-4 py-2 rounded-lg">
+          <span class="w-3 h-3 rounded-full bg-green-500 animate-pulse"></span>
+          <span class="text-sm">Server running</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Controls Section -->
+    <div class="bg-gray-800 rounded-xl p-6 mb-6 shadow-lg">
+      <div class="flex flex-wrap gap-4 items-center">
+        <div class="flex items-center gap-2 bg-gray-700 px-4 py-2 rounded-lg">
+          <input type="checkbox" id="exec" checked class="w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500">
+          <label for="exec" class="text-sm font-medium cursor-pointer">
+            <i class="fas fa-check-circle text-green-400 mr-1"></i>
+            Compute expected outputs
+          </label>
+        </div>
+
+        <div class="flex items-center gap-2 bg-gray-700 px-4 py-2 rounded-lg">
+          <label class="text-sm font-medium mr-2">Language:</label>
+          <select id="lang" class="bg-gray-600 border border-gray-500 rounded-md px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="python">Python → Pytest</option>
+            <option value="javascript">JavaScript → Jest</option>
+          </select>
+        </div>
+
+        <button id="load-python" class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg transition duration-200">
+          <i class="fab fa-python"></i>
+          <span>Load Python Demo</span>
+        </button>
+
+        <button id="load-js" class="flex items-center gap-2 bg-yellow-600 hover:bg-yellow-700 px-4 py-2 rounded-lg transition duration-200">
+          <i class="fab fa-js-square"></i>
+          <span>Load JS Demo</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Input Section -->
+      <div class="bg-gray-800 rounded-xl p-6 shadow-lg">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-semibold text-indigo-300 flex items-center gap-2">
+            <i class="fas fa-code"></i>
+            Paste your function
+          </h2>
+          <span class="text-xs bg-gray-700 px-2 py-1 rounded">Auto-detects function name</span>
+        </div>
+        
+        <textarea 
+          id="code" 
+          class="w-full h-64 bg-gray-900 text-gray-100 font-mono text-sm p-4 rounded-lg border border-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 custom-scrollbar"
+          placeholder="Paste your function code here..."
+        ></textarea>
+        
+        <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-gray-700 p-3 rounded-lg">
+            <label class="block text-sm font-medium mb-1 text-gray-300">Function name (optional)</label>
+            <div class="relative">
+              <input 
+                id="fname" 
+                type="text" 
+                placeholder="auto-detect" 
+                class="w-full bg-gray-600 border border-gray-500 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              >
+              <i class="fas fa-magic absolute right-3 top-2.5 text-gray-400"></i>
+            </div>
+          </div>
+          
+          <div class="bg-gray-700 p-3 rounded-lg">
+            <label class="block text-sm font-medium mb-1 text-gray-300">Number of test cases</label>
+            <div class="flex items-center">
+              <input 
+                id="num" 
+                type="number" 
+                min="5" 
+                value="6" 
+                class="w-full bg-gray-600 border border-gray-500 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              >
+              <span class="ml-2 text-xs text-gray-400">5-25 recommended</span>
+            </div>
+          </div>
+        </div>
+        
+        <button 
+          id="gen" 
+          class="mt-6 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-3 px-4 rounded-lg transition duration-200 flex items-center justify-center gap-2"
+        >
+          <i class="fas fa-cogs"></i>
+          Generate Tests
+        </button>
+      </div>
+
+      <!-- Output Section -->
+      <div class="bg-gray-800 rounded-xl p-6 shadow-lg">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-semibold text-green-300 flex items-center gap-2">
+            <i class="fas fa-file-code"></i>
+            Generated test file
+          </h2>
+          <button id="copy-btn" class="text-sm bg-gray-700 hover:bg-gray-600 px-3 py-1 rounded-lg transition duration-200 hidden">
+            <i class="fas fa-copy mr-1"></i>
+            Copy
+          </button>
+        </div>
+        
+        <div class="relative">
+          <pre 
+            id="out" 
+            class="w-full h-96 bg-gray-900 text-green-400 font-mono text-sm p-4 rounded-lg border border-gray-700 overflow-auto custom-scrollbar"
+          >(tests will appear here)</pre>
+          
+          <div id="loading" class="absolute inset-0 bg-gray-900 bg-opacity-80 flex items-center justify-center rounded-lg hidden">
+            <div class="text-center">
+              <div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-indigo-500 mb-3"></div>
+              <p class="text-gray-300">Generating tests...</p>
+            </div>
+          </div>
+        </div>
+        
+        <div id="success-message" class="mt-4 bg-green-900 bg-opacity-30 border border-green-700 text-green-400 px-4 py-3 rounded-lg hidden">
+          <div class="flex items-center">
+            <i class="fas fa-check-circle mr-2"></i>
+            <span>Tests generated successfully!</span>
+          </div>
+        </div>
+        
+        <div id="error-message" class="mt-4 bg-red-900 bg-opacity-30 border border-red-700 text-red-400 px-4 py-3 rounded-lg hidden">
+          <div class="flex items-center">
+            <i class="fas fa-exclamation-circle mr-2"></i>
+            <span id="error-text"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="mt-10 bg-gray-800 rounded-xl p-6 shadow-lg">
+      <h2 class="text-xl font-semibold text-purple-300 mb-4 flex items-center gap-2">
+        <i class="fas fa-star"></i>
+        Key Features
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-gray-700 p-4 rounded-lg">
+          <div class="text-indigo-400 text-xl mb-2"><i class="fas fa-border-all"></i></div>
+          <h3 class="font-medium mb-1">Edge Case Detection</h3>
+          <p class="text-sm text-gray-400">Boundary values, special inputs, and error conditions</p>
+        </div>
+        <div class="bg-gray-700 p-4 rounded-lg">
+          <div class="text-green-400 text-xl mb-2"><i class="fas fa-calculator"></i></div>
+          <h3 class="font-medium mb-1">Auto-computed Outputs</h3>
+          <p class="text-sm text-gray-400">Execute code to determine expected results</p>
+        </div>
+        <div class="bg-gray-700 p-4 rounded-lg">
+          <div class="text-yellow-400 text-xl mb-2"><i class="fas fa-globe"></i></div>
+          <h3 class="font-medium mb-1">Unicode Support</h3>
+          <p class="text-sm text-gray-400">Comprehensive testing with international characters</p>
+        </div>
+        <div class="bg-gray-700 p-4 rounded-lg">
+          <div class="text-red-400 text-xl mb-2"><i class="fas fa-sliders-h"></i></div>
+          <h3 class="font-medium mb-1">Configurable Intensity</h3>
+          <p class="text-sm text-gray-400">Adjust test coverage from basic to comprehensive</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // DOM elements
+    const codeTextarea = document.getElementById('code');
+    const langSelect = document.getElementById('lang');
+    const fnameInput = document.getElementById('fname');
+    const numInput = document.getElementById('num');
+    const execCheckbox = document.getElementById('exec');
+    const genButton = document.getElementById('gen');
+    const outPre = document.getElementById('out');
+    const loadPythonBtn = document.getElementById('load-python');
+    const loadJsBtn = document.getElementById('load-js');
+    const copyBtn = document.getElementById('copy-btn');
+    const loadingDiv = document.getElementById('loading');
+    const successMessage = document.getElementById('success-message');
+    const errorMessage = document.getElementById('error-message');
+    const errorText = document.getElementById('error-text');
+
+    // Load demo functions
+    async function loadDemo(lang) {
+      try {
+        const res = await fetch(`/demo/${lang}`);
+        codeTextarea.value = await res.text();
+        
+        // Show success message
+        showNotification('success', `Demo ${lang} code loaded`);
+      } catch (error) {
+        showNotification('error', `Failed to load demo: ${error.message}`);
+      }
+    }
+
+    // Generate tests
+    async function generateTests() {
+      // Reset UI
+      outPre.textContent = '';
+      hideNotifications();
+      showLoading(true);
+      copyBtn.classList.add('hidden');
+      
+      // Prepare request body
+      const body = {
+        source_code: codeTextarea.value,
+        function_name: fnameInput.value || null,
+        num_cases: Number(numInput.value) || 6
+      };
+      
+      if (langSelect.value === 'python') {
+        body.exec_code = execCheckbox.checked;
+      }
+      
+      try {
+        const res = await fetch(`/generate/${langSelect.value}`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(body)
+        });
+        
+        if (!res.ok) {
+          const {detail} = await res.json();
+          throw new Error(detail);
+        }
+        
+        const data = await res.json();
+        outPre.textContent = data.test_code;
+        copyBtn.classList.remove('hidden');
+        showNotification('success', 'Tests generated successfully!');
+      } catch (error) {
+        outPre.textContent = `Error: ${error.message}`;
+        showNotification('error', error.message);
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    // Copy to clipboard
+    async function copyToClipboard() {
+      try {
+        await navigator.clipboard.writeText(outPre.textContent);
+        copyBtn.innerHTML = '<i class="fas fa-check mr-1"></i>Copied!';
+        setTimeout(() => {
+          copyBtn.innerHTML = '<i class="fas fa-copy mr-1"></i>Copy';
+        }, 2000);
+      } catch (err) {
+        showNotification('error', 'Failed to copy to clipboard');
+      }
+    }
+
+    // UI helpers
+    function showLoading(show) {
+      loadingDiv.classList.toggle('hidden', !show);
+    }
+
+    function showNotification(type, message) {
+      if (type === 'success') {
+        successMessage.classList.remove('hidden');
+        errorMessage.classList.add('hidden');
+      } else {
+        errorMessage.classList.remove('hidden');
+        successMessage.classList.add('hidden');
+        errorText.textContent = message;
+      }
+      
+      // Auto-hide after 5 seconds
+      setTimeout(hideNotifications, 5000);
+    }
+
+    function hideNotifications() {
+      successMessage.classList.add('hidden');
+      errorMessage.classList.add('hidden');
+    }
+
+    // Event listeners
+    loadPythonBtn.addEventListener('click', () => loadDemo('python'));
+    loadJsBtn.addEventListener('click', () => loadDemo('javascript'));
+    genButton.addEventListener('click', generateTests);
+    copyBtn.addEventListener('click', copyToClipboard);
+
+    // Initialize with Python demo
+    loadDemo('python');
+  </script>
+</body>
+</html>
